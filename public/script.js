@@ -12,6 +12,24 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); menuBtn.focus(); }
 });
 
+// Theme: follows the device until the visitor picks one, then remembers the choice
+const root = document.documentElement;
+const themeBtn = document.getElementById("theme");
+const setTheme = (t) => {
+  root.dataset.theme = t;
+  themeBtn.setAttribute("aria-label", `Switch to ${t === "dark" ? "light" : "dark"} mode`);
+};
+const savedTheme = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
+setTheme(root.dataset.theme || "light");
+themeBtn.addEventListener("click", () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(next);
+  try { localStorage.setItem("theme", next); } catch { /* Private browsing: applies to this visit only. */ }
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  if (!savedTheme()) setTheme(e.matches ? "dark" : "light");
+});
+
 // Mark the section being read
 const links = new Map([...menu.querySelectorAll('a[href^="#"]')].map((a) => [a.hash.slice(1), a]));
 const spy = new IntersectionObserver((entries) => {
