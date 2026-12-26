@@ -32,6 +32,9 @@ The `npx playwright install chromium` step is **required even if
 None. `public/` is served verbatim; edits to `index.html` / `styles.css` /
 `script.js` are live on the next `nav` or `launch`.
 
+The exception is the 3D artwork. `public/img/*.webp` and `public/hero3d.js` are
+generated: edit `tools/illustrations/`, then run `npm install && npm run build` there.
+
 ## Run (agent path)
 
 Pipe a script to stdin. Commands run in order (the driver serialises them):
@@ -126,18 +129,13 @@ publicly; confirm with the user first.
   hidden `<symbol>` sprite at the top of `index.html`. A typo'd id renders
   nothing, with no console error and no failed request. Run `icons` after
   touching markup — nothing else catches it.
-- **Scroll animations blank out screenshots.** `script.js` sets
-  `opacity: 0` on `.project-card`, `.skill-category`, `.timeline-item`,
-  `.research-card`, `.about-text`, `.section-title` until an IntersectionObserver
-  fires. `ss` forces them visible first; `ss-view` does not.
-- **Screenshot immediately after `click` catches mid-transition.** Menu slide is
-  0.4s. Use `click #hamburger` then `sleep 700` then `ss-view`.
+- **Images below the fold are `loading="lazy"`.** `ss` and `assets` load them
+  first; `ss-view` does not.
+- **The hero is a still image first, then live WebGL** (`hero3d.js`) on screens of
+  961px and wider when motion is allowed. Use `sleep 3000` before `ss-view` to
+  capture the live version. Mobile sizes always show `img/hero.webp`.
 - **LinkedIn returns HTTP 999** to non-browser clients. `links` reports it as
   `BAD 999`; it is not a broken link. Everything else should be 2xx/3xx.
-- **`position: fixed` escapes `body { overflow-x: hidden }`.** The off-canvas
-  nav at `right: -100%` caused a 10px sideways scroll on 360px screens until
-  `overflow-x: hidden` was added to `html` too. If you reintroduce sideways
-  scroll, check fixed-position elements first — `overflow` names the offender.
 - **The driver's server mirrors Firebase Hosting's 404 behaviour** (unknown path
   → `404.html` with status 404), so `nav /nope` exercises the real 404 page.
 
@@ -155,7 +153,3 @@ publicly; confirm with the user first.
 - **`listen EADDRINUSE 127.0.0.1:8791`**: a previous driver did not exit
   cleanly. `PORT=8792 node .claude/skills/run-personal-portfolio/driver.mjs`,
   or kill the listener.
-- **`OVERFLOW: FAIL` listing `gradient-orb`**: the hero orbs are decorative and
-  intentionally sit outside the viewport; they are reported as offenders but do
-  not themselves cause `horizontalScroll: true`. Only act if
-  `horizontalScroll` is `true`.

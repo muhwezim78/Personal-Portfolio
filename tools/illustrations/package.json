@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-illustrations",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node render.mjs && node share.mjs" },
+  "devDependencies": { "esbuild": "^0.25.0", "playwright-core": "1.62.1", "three": "0.188.0" }
+}

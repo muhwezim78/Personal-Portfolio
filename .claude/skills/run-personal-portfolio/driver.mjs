@@ -100,6 +100,12 @@ function startServer() {
   });
 }
 
+// Below-the-fold images are loading="lazy"; fetch them before judging or shooting.
+const loadLazy = () => page.evaluate(() => Promise.all([...document.images].map(i => {
+  i.loading = 'eager';
+  return i.decode().catch(() => {});
+})));
+
 const COMMANDS = {
   async launch() {
     if (browser) return log('already launched');
@@ -151,6 +157,7 @@ const COMMANDS = {
       document.querySelectorAll('.project-card, .skill-category, .timeline-item, .research-card, .about-text, .section-title')
         .forEach(el => { el.style.opacity = '1'; el.style.transform = 'none'; });
     });
+    await loadLazy();
     const f = path.join(SHOT_DIR, (name || `ss-${Date.now()}`) + '.png');
     await page.screenshot({ path: f, fullPage: true });
     log('screenshot:', f);
@@ -175,6 +182,7 @@ const COMMANDS = {
       const unused = syms.filter(s => !uses.includes(s));
       // An icon that resolves but renders at zero size is also broken.
       const zero = [...document.querySelectorAll('svg.icon')]
+        .filter(s => s.checkVisibility()) // hidden on purpose at this width
         .filter(s => { const b = s.getBoundingClientRect(); return b.width === 0 || b.height === 0; })
         .map(s => s.querySelector('use')?.getAttribute('href') || '?');
       return { symbols: syms.length, refs: uses.length, missing, unused, zeroSized: [...new Set(zero)] };
@@ -278,6 +286,7 @@ const COMMANDS = {
   async assets() {
     if (!page) return log('ERROR: launch first');
     const failed = consoleLog.filter(c => c.type === 'requestfailed');
+    await loadLazy();
     const urls = await page.evaluate(() => ({
       imgs: [...document.querySelectorAll('img')].map(i => ({ src: i.getAttribute('src'), broken: !i.complete || i.naturalWidth === 0 })),
       css: [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.getAttribute('href')),
