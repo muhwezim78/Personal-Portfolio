@@ -30,7 +30,7 @@ const wantsLive = matchMedia("(min-width: 961px) and (prefers-reduced-motion: no
 if (wantsLive) {
   addEventListener("load", async () => {
     try {
-      const { mount } = await import("./hero3d.js");
+      const { mount } = await import("./hero3d.js?v=2");
       const live = mount(scene);
       let paused = false;
       scene.closest("figure").classList.add("has-live");
