@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muhwezi-mark-portfolio.web.app/sitemap.xml
